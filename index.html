@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Golden Hive</title>
+    <link rel="stylesheet" href="./css/style.css" />
+  </head>
+  <body>
+    <!-- Чёрный фоновый слой с золотыми сотами под курсором -->
+    <canvas id="hex-canvas" aria-hidden="true"></canvas>
+
+    <main class="viewport">
+      <!-- Верхняя шапка в виде соты -->
+      <header class="hex-header" aria-label="Шапка сайта">
+        <div class="hex-header__border">
+          <div class="hex-header__inner">
+            <img class="header-logo" src="./images/logo.png" alt="Bee for people" draggable="false" />
+          </div>
+        </div>
+      </header>
+
+      <!-- Вопрос между верхней и нижними сотами -->
+      <p class="question">Что выберешь?</p>
+
+      <!-- Слой для пчёл (появляются при наведении на соту с лого) -->
+      <div id="bees" aria-hidden="true"></div>
+
+      <!-- Две равносторонние соты строго по центру с отступом 150px -->
+      <section class="hex-stage" aria-label="Разделы">
+        <div class="hex-slot">
+          <article class="hex-card" tabindex="0" data-href="./section1.html">
+            <div class="hex-card__border">
+              <div class="hex-card__inner">
+                <span class="hex-card__num">01</span>
+                <h2>Раздел I</h2>
+                <div class="hex-card__content">
+                  <p>
+                    Равносторонняя сота увеличивается в пол-экрана при наведении
+                    курсора. Здесь размещается описание, фото или меню.
+                  </p>
+                  <a href="./section1.html" class="hex-btn">Открыть</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="hex-slot">
+          <article class="hex-card" tabindex="0" data-href="./section2.html">
+            <div class="hex-card__border">
+              <div class="hex-card__inner">
+                <span class="hex-card__num">02</span>
+                <h2>Раздел II</h2>
+                <div class="hex-card__content">
+                  <p>
+                    Второй интерактивный блок. Уведите курсор с соты, чтобы
+                    вернуть её в исходное состояние.
+                  </p>
+                  <a href="./section2.html" class="hex-btn">Связаться</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Слои перехода в раздел: затемнение, свечение и вылетающие соты -->
+        <div class="warp" aria-hidden="true">
+          <div class="warp__dim"></div>
+          <div class="warp__glow"></div>
+        </div>
+        <canvas id="burst-canvas" aria-hidden="true"></canvas>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
