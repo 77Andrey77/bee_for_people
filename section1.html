@@ -41,9 +41,9 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 .desc p{margin:0;line-height:1.55;color:#cfc7b2;font-size:14px}
 .chat{display:flex;flex-direction:column;min-height:0;height:auto;width:100%}
 .chat .msgs{flex:0 0 auto;overflow:visible;display:flex;flex-direction:column;gap:8px}
-.m{padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;max-width:92%}
+.m{position:relative;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;max-width:92%}
 .m small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:3px}
-.m.a{background:linear-gradient(160deg,rgba(232,194,90,.2),rgba(232,194,90,.08));border:1px solid rgba(232,194,90,.4);align-self:flex-start}
+.m.a{padding-right:34px;background:linear-gradient(160deg,rgba(232,194,90,.2),rgba(232,194,90,.08));border:1px solid rgba(232,194,90,.4);align-self:flex-start}
 .m.u{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);align-self:flex-end}
 .empty{color:#7d7766;font-size:13px;text-align:center;margin:auto}
 .send,.who .r{display:flex;gap:8px}
@@ -59,8 +59,8 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 .chat-status{font-size:12px;line-height:1.35;margin-top:6px;min-height:16px;color:#e8c25a}
 .chat-status.is-err{color:#ff8a7a}
 .chat-status.is-ok{color:#a8e6a3}
-.m .del{float:right;margin-left:8px;background:none;border:0;color:rgba(255,230,170,.6);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
-.m .del:hover{color:#ff8a7a}
+.m .del{position:absolute;top:6px;right:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;z-index:2;background:none;border:0;color:rgba(255,230,170,.75);cursor:pointer;font-size:16px;line-height:1;padding:0;border-radius:6px}
+.m .del:hover{color:#ff8a7a;background:rgba(255,138,122,.12)}
 @keyframes page-in{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.94)}}
 @media(max-width:1180px){.panel{grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin:16px 32px 0}.panel-main{flex-direction:column;gap:24px}.panel.wide .pic{width:clamp(280px,42vw,440px)}}
@@ -288,6 +288,8 @@ function delNote(k,idx){
   $('err').textContent='';
   $('pw').value='';
   $('who').hidden=false;
+  setStatus('Введите пароль админа ниже и нажмите «Удалить».','');
+  try{$('who').scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}
   $('pw').focus();
 }
 async function sendUserMessage(sectionLabel,text,userContact){
@@ -333,8 +335,7 @@ function render(){
     const d=document.createElement('div');d.className='m '+m.w;
     if(m.w==='a'){
       const b=document.createElement('button');
-      b.type='button';b.className='del';b.title='Удалить заметку';b.textContent='×';
-      b.addEventListener('click',()=>delNote(cur,idx));
+      b.type='button';b.className='del';b.title='Удалить заметку';b.setAttribute('aria-label','Удалить заметку');b.dataset.idx=String(idx);b.textContent='×';
       d.appendChild(b);
     }
     const t=document.createElement('small');
@@ -387,6 +388,13 @@ document.addEventListener('mouseover',e=>{const h=e.target.closest('.hex');if(h)
 document.addEventListener('click',e=>{
   const h=e.target.closest('.hex');if(!h)return;
   if(h.dataset.k!=='home')show(h.dataset.k);
+});
+$('msgs').addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.del');
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const idx=parseInt(b.dataset.idx,10);
+  if(!Number.isNaN(idx))delNote(cur,idx);
 });
 $('go').onclick=send;$('pwgo').onclick=adminGo;$('ctgo').onclick=userGo;
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')adminGo()});$('ct').addEventListener('keydown',e=>{if(e.key==='Enter')userGo()});$('inp').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
