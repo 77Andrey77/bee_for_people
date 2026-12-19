@@ -39,8 +39,8 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 .desc h2{margin:0 0 10px;line-height:1;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(26px,2.2vw,32px);color:#f6dd96}
 .desc h2::after{content:"";display:block;width:56px;height:2px;margin:10px auto 0;background:linear-gradient(90deg,transparent,#e8c25a,transparent)}
 .desc p{margin:0;line-height:1.55;color:#cfc7b2;font-size:14px}
-.chat{display:flex;flex-direction:column;min-height:0;height:clamp(280px,42vh,390px);width:100%}
-.chat .msgs{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#6e4d0c transparent}
+.chat{display:flex;flex-direction:column;min-height:0;height:auto;width:100%}
+.chat .msgs{flex:0 0 auto;overflow:visible;display:flex;flex-direction:column;gap:8px}
 .m{padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;max-width:92%}
 .m small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:3px}
 .m.a{background:linear-gradient(160deg,rgba(232,194,90,.2),rgba(232,194,90,.08));border:1px solid rgba(232,194,90,.4);align-self:flex-start}
@@ -64,7 +64,7 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 @keyframes page-in{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.94)}}
 @media(max-width:1180px){.panel{grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin:16px 32px 0}.panel-main{flex-direction:column;gap:24px}.panel.wide .pic{width:clamp(260px,40vw,380px)}}
-@media(max-width:860px){.panel{grid-template-columns:1fr;margin:14px 16px 0;padding:16px 0;min-height:0;gap:24px}.panel-main{flex-direction:column;gap:20px}.pic,.panel.wide .pic{width:min(100%,280px)}.chat{height:360px}}
+@media(max-width:860px){.panel{grid-template-columns:1fr;margin:14px 16px 0;padding:16px 0;min-height:0;gap:24px}.panel-main{flex-direction:column;gap:20px}.pic,.panel.wide .pic{width:min(100%,280px)}.chat{height:auto}}
 #burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 /* Анимация сборки улья (10 секунд) */
 .pc{animation-duration:var(--du,1s);animation-delay:var(--d,0s);animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:backwards;transform-box:fill-box}
@@ -121,10 +121,12 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
       <div class="send"><input id="inp" maxlength="300" placeholder="Оставить заметку…"><button id="go">→</button></div>
       <div class="chat-status" id="chatStatus" aria-live="polite"></div>
       <div class="who" id="who" hidden>
-        <b>Кто вы?</b>
+        <b id="whoTitle">Кто вы?</b>
         <div class="r"><input id="pw" type="password" placeholder="Пароль админа"><button id="pwgo">Войти</button></div>
-        <div class="or">или</div>
-        <div class="r"><input id="ct" maxlength="120" placeholder="Ваш контакт для обратной связи"><button id="ctgo">Отправить</button></div>
+        <div id="whoUser">
+          <div class="or">или</div>
+          <div class="r"><input id="ct" maxlength="120" placeholder="Ваш контакт для обратной связи"><button id="ctgo">Отправить</button></div>
+        </div>
         <div class="err" id="err"></div>
       </div>
     </div>
@@ -226,7 +228,7 @@ async function saveAdminNotes(okMsg){
   }
 }
 loadAdminNotes();
-let cur='',role='user',ok=false,pending='',contact='',adminPassword='';
+let cur='',role='user',ok=false,pending='',pendingDelete=null,contact='',adminPassword='';
 
 function layout(){
   const vw=document.documentElement.clientWidth;
@@ -295,11 +297,33 @@ function setStatus(msg,kind){
 function getSectionLabel(){
   return SECTION_NAME+' — '+((S[cur]&&S[cur].t)||cur||'Общий');
 }
-function delNote(k,idx){
+function resetWhoBox(){
+  $('whoTitle').textContent='Кто вы?';
+  $('whoUser').hidden=false;
+  $('pwgo').textContent='Войти';
+  $('err').textContent='';
+}
+function execDelete(k,idx){
   if(!log[k]||!log[k][idx]||log[k][idx].w!=='a')return;
   log[k].splice(idx,1);
   saveAdminNotes('Заметка удалена у всех посетителей.');
   render();
+}
+function delNote(k,idx){
+  if(!log[k]||!log[k][idx]||log[k][idx].w!=='a')return;
+  if(role==='admin'&&ok){
+    execDelete(k,idx);
+    return;
+  }
+  pending='';
+  pendingDelete={k,idx};
+  $('whoTitle').textContent='Удалить заметку — пароль админа';
+  $('whoUser').hidden=true;
+  $('pwgo').textContent='Удалить';
+  $('err').textContent='';
+  $('pw').value='';
+  $('who').hidden=false;
+  $('pw').focus();
 }
 async function sendUserMessage(sectionLabel,text,userContact){
   const sentAt=new Date().toLocaleString('ru-RU');
@@ -342,7 +366,7 @@ function render(){
   if(!list.length)box.innerHTML='<div class="empty">Пока пусто</div>';
   list.forEach(({m,idx})=>{
     const d=document.createElement('div');d.className='m '+m.w;
-    if(m.w==='a'&&role==='admin'){
+    if(m.w==='a'){
       const b=document.createElement('button');
       b.type='button';b.className='del';b.title='Удалить заметку';b.textContent='×';
       b.addEventListener('click',()=>delNote(cur,idx));
@@ -368,15 +392,25 @@ function post(){
 }
 function send(){
   const v=$('inp').value.trim();if(!v||!cur)return;
+  pendingDelete=null;
   pending=v;
   if(ok){post();return}
-  $('err').textContent='';$('who').hidden=false;$('pw').focus();
+  resetWhoBox();$('who').hidden=false;$('pw').focus();
 }
 function adminGo(){
   const pw=$('pw').value;
   if(!pw){$('err').textContent='Введите пароль админа';return}
   adminPassword=pw;
   role='admin';ok=true;
+  if(pendingDelete){
+    const target=pendingDelete;
+    pendingDelete=null;
+    $('who').hidden=true;$('pw').value='';
+    resetWhoBox();
+    execDelete(target.k,target.idx);
+    return;
+  }
+  resetWhoBox();
   post();
 }
 function userGo(){
