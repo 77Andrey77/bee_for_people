@@ -56,6 +56,11 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 .who[hidden]{display:none}
 .who .or{text-align:center;color:#7d7766;font-size:12px}
 .err{color:#ff8a7a;font-size:12px;min-height:14px}
+.chat-status{font-size:12px;line-height:1.35;margin-top:6px;min-height:16px;color:#e8c25a}
+.chat-status.is-err{color:#ff8a7a}
+.chat-status.is-ok{color:#a8e6a3}
+.m .del{float:right;margin-left:8px;background:none;border:0;color:rgba(255,230,170,.6);cursor:pointer;font-size:14px;line-height:1;padding:0 2px}
+.m .del:hover{color:#ff8a7a}
 @keyframes page-in{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.94)}}
 @media(max-width:1180px){.panel{grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin:16px 32px 0}.panel-main{flex-direction:column;gap:24px}.panel.wide .pic{width:clamp(260px,40vw,380px)}}
@@ -114,6 +119,7 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
     <div class="chat">
       <div class="msgs" id="msgs"></div>
       <div class="send"><input id="inp" maxlength="300" placeholder="Оставить заметку…"><button id="go">→</button></div>
+      <div class="chat-status" id="chatStatus" aria-live="polite"></div>
       <div class="who" id="who" hidden>
         <b>Кто вы?</b>
         <div class="r"><input id="pw" type="password" placeholder="Пароль админа"><button id="pwgo">Войти</button></div>
@@ -147,10 +153,80 @@ const ICON={
  contacts:ic('<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M4 8l8 6 8-6"/>')
 };
 const $=id=>document.getElementById(id);
+// === НАСТРОЙКИ ЧАТА ===
+const SECTION_NAME='Раздел II';
+const STORAGE_KEY='goldenHiveAdminNotes_s2';
+// Вставьте ваш endpoint Formspree, например: 'https://formspree.io/f/XXXXXXX'
+const FORMSPREE_URL='';
+// Или запасной email админа (mailto:), если FORMSPREE_URL пуст
+const ADMIN_EMAIL='';
+// === ОБЩЕЕ ХРАНИЛИЩЕ ЗАМЕТОК АДМИНА (Cloudflare Pages Functions + KV) ===
+// На Cloudflare Pages работает автоматически по адресу '/api/notes'.
+// Локально (при открытии файла с диска) заметки сохраняются в localStorage.
+const NOTES_API_URL='/api/notes';
+const DEFAULT_ADMIN_NOTES={
+  home:['Заметка админа: здесь можно оставлять объявления для всех.'],
+  about:['Админ: уточнить текст о команде до пятницы.']
+};
 const log={};Object.keys(S).forEach(k=>log[k]=[]);
-log.home=[{w:'a',x:'Заметка админа: здесь можно оставлять объявления для всех.'}];
-log.about=[{w:'a',x:'Админ: уточнить текст о команде до пятницы.'},{w:'u',x:'Предложение: добавить фото команды.'}];
-let cur='',role='user',ok=false,pending='',contact='';
+const DB_NODE='s2';
+function applyAdminNotes(source,useDefaults){
+  Object.keys(S).forEach(k=>{
+    const arr=(source&&Array.isArray(source[k]))?source[k]:(useDefaults?(DEFAULT_ADMIN_NOTES[k]||[]):[]);
+    const userMsgs=(log[k]||[]).filter(m=>m.w!=='a');
+    const adminMsgs=arr.filter(x=>typeof x==='string'&&x.trim()).map(x=>({w:'a',x}));
+    log[k]=adminMsgs.concat(userMsgs);
+  });
+}
+function loadAdminNotes(){
+  let saved=null;
+  try{saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')}catch(e){saved=null}
+  applyAdminNotes(saved,true);
+  if(!NOTES_API_URL||location.protocol==='file:')return;
+  fetch(NOTES_API_URL+'?section='+encodeURIComponent(DB_NODE),{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(remote=>{
+      if(remote&&typeof remote==='object'){
+        applyAdminNotes(remote,false);
+        try{localStorage.setItem(STORAGE_KEY,JSON.stringify(remote))}catch(e){}
+        if(cur)render();
+      }
+    })
+    .catch(()=>{});
+}
+async function saveAdminNotes(okMsg){
+  const data={};
+  Object.keys(S).forEach(k=>{
+    data[k]=(log[k]||[]).filter(m=>m.w==='a').map(m=>m.x);
+  });
+  if(!NOTES_API_URL||location.protocol==='file:'){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}
+    setStatus('Сохранено локально в этом браузере.','is-ok');
+    return;
+  }
+  setStatus('Сохраняю для всех посетителей…','');
+  try{
+    const res=await fetch(NOTES_API_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({section:DB_NODE,password:adminPassword,data})
+    });
+    if(res.status===401){
+      role='user';ok=false;adminPassword='';
+      loadAdminNotes();
+      setStatus('Неверный пароль админа.','is-err');
+      return;
+    }
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}
+    setStatus(okMsg||'Заметка сохранена и видна всем посетителям.','is-ok');
+  }catch(err){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(data))}catch(e){}
+    setStatus('Сохранено локально. На Cloudflare проверьте привязку NOTES_KV.','is-err');
+  }
+}
+loadAdminNotes();
+let cur='',role='user',ok=false,pending='',contact='',adminPassword='';
 
 function layout(){
   const vw=document.documentElement.clientWidth;
@@ -210,21 +286,84 @@ function show(k){
   
   render();
 }
+function setStatus(msg,kind){
+  const el=$('chatStatus');
+  if(!el)return;
+  el.textContent=msg||'';
+  el.className='chat-status'+(kind?' is-'+kind:'');
+}
+function getSectionLabel(){
+  return SECTION_NAME+' — '+((S[cur]&&S[cur].t)||cur||'Общий');
+}
+function delNote(k,idx){
+  if(!log[k]||!log[k][idx]||log[k][idx].w!=='a')return;
+  log[k].splice(idx,1);
+  saveAdminNotes('Заметка удалена у всех посетителей.');
+  render();
+}
+async function sendUserMessage(sectionLabel,text,userContact){
+  const sentAt=new Date().toLocaleString('ru-RU');
+  const subject='Golden Hive | '+sectionLabel;
+  if(FORMSPREE_URL){
+    setStatus('Отправка сообщения админу…','');
+    try{
+      const res=await fetch(FORMSPREE_URL,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body:JSON.stringify({
+          _subject:subject,
+          section:sectionLabel,
+          contact:userContact,
+          message:text,
+          page:location.href,
+          sentAt
+        })
+      });
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      setStatus('Сообщение отправлено админу ('+sectionLabel+').','is-ok');
+    }catch(err){
+      setStatus('Не удалось отправить письмо. Проверьте FORMSPREE_URL или интернет.','is-err');
+    }
+    return;
+  }
+  if(ADMIN_EMAIL){
+    const body='Раздел: '+sectionLabel+'\nКонтакт: '+userContact+'\nДата: '+sentAt+'\nСтраница: '+location.href+'\n\nСообщение:\n'+text;
+    window.location.href='mailto:'+encodeURIComponent(ADMIN_EMAIL)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    setStatus('Открыт почтовый клиент для отправки ('+sectionLabel+').','is-ok');
+    return;
+  }
+  setStatus('Чтобы письма уходили админу, укажите FORMSPREE_URL или ADMIN_EMAIL в коде. Раздел: '+sectionLabel,'is-err');
+}
 function render(){
   $('inp').placeholder=role==='admin'?'Оставить заметку…':'Оставить заметку или предложение…';
-  const list=(log[cur]||[]).filter(m=>m.w==='a'||role==='admin'||m.mine);
+  const all=log[cur]||[];
+  const list=all.map((m,idx)=>({m,idx})).filter(({m})=>m.w==='a'||role==='admin'||m.mine);
   const box=$('msgs');box.innerHTML='';
   if(!list.length)box.innerHTML='<div class="empty">Пока пусто</div>';
-  list.forEach(m=>{
+  list.forEach(({m,idx})=>{
     const d=document.createElement('div');d.className='m '+m.w;
+    if(m.w==='a'&&role==='admin'){
+      const b=document.createElement('button');
+      b.type='button';b.className='del';b.title='Удалить заметку';b.textContent='×';
+      b.addEventListener('click',()=>delNote(cur,idx));
+      d.appendChild(b);
+    }
     const t=document.createElement('small');
-    t.textContent=m.w==='a'?'Админ':(role==='admin'?'Пользователь'+(m.c?' · '+m.c:''):'Вы · видит только админ');
+    t.textContent=m.w==='a'?'Админ':(role==='admin'?'Пользователь'+(m.c?' · '+m.c:''):'Вы · '+(m.sec||getSectionLabel()));
     d.append(t,document.createTextNode(m.x));box.appendChild(d);
   });
   box.scrollTop=box.scrollHeight;
 }
 function post(){
-  log[cur].push(role==='admin'?{w:'a',x:pending}:{w:'u',x:pending,mine:true,c:contact});
+  const text=pending;
+  const sectionLabel=getSectionLabel();
+  if(role==='admin'){
+    log[cur].push({w:'a',x:text});
+    saveAdminNotes();
+  }else{
+    log[cur].push({w:'u',x:text,mine:true,c:contact,sec:sectionLabel});
+    sendUserMessage(sectionLabel,text,contact);
+  }
   pending='';$('inp').value='';$('who').hidden=true;$('pw').value='';render();
 }
 function send(){
@@ -234,7 +373,11 @@ function send(){
   $('err').textContent='';$('who').hidden=false;$('pw').focus();
 }
 function adminGo(){
-  if($('pw').value==='hive'){role='admin';ok=true;post()}else $('err').textContent='Неверный пароль';
+  const pw=$('pw').value;
+  if(!pw){$('err').textContent='Введите пароль админа';return}
+  adminPassword=pw;
+  role='admin';ok=true;
+  post();
 }
 function userGo(){
   const c=$('ct').value.trim();
