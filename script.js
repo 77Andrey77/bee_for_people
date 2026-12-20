@@ -135,7 +135,7 @@ document.addEventListener('touchend', () => {
 
 // ---------- Переход в раздел при нажатии на нижнюю соту ----------
 
-const OPEN_DURATION = 3000; // длительность перехода, мс (3 секунды)
+const OPEN_DURATION = 1500; // длительность перехода, мс (3 секунды)
 const warpDim = document.querySelector('.warp__dim');
 const warpGlow = document.querySelector('.warp__glow');
 const burstCanvas = document.getElementById('burst-canvas');
