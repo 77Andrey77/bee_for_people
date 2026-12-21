@@ -17,20 +17,27 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 .top,.panel{z-index:1}
 .top{position:relative}
 .top::before{content:"";position:absolute;left:50%;top:-10%;width:70%;height:90%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(232,194,90,.16),transparent);pointer-events:none}
-.hex{position:absolute;display:block;border:0;padding:0;background:none;cursor:pointer;text-decoration:none;font:inherit;color:inherit;filter:drop-shadow(0 6px 10px rgba(0,0,0,.8)) drop-shadow(0 0 6px rgba(232,194,90,.18));transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}
+.hex{position:absolute;display:block;border:0;padding:0;background:none;cursor:pointer;text-decoration:none;font:inherit;color:inherit;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.8)) drop-shadow(0 0 6px rgba(232,194,90,.18));transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s;animation:rise .8s cubic-bezier(.2,.8,.2,1) backwards}
 .hex i,.hex u{position:absolute;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .hex i{inset:2px;background:linear-gradient(145deg,#fff1bf,#e8c25a 35%,#6e4d0c)}
-.hex u{inset:4px;background:radial-gradient(circle at 50% 18%,rgba(232,194,90,.22),transparent 55%),linear-gradient(160deg,#17120a,#050403)}
+.hex u{inset:4px;pointer-events:auto;background:radial-gradient(circle at 50% 18%,rgba(232,194,90,.22),transparent 55%),linear-gradient(160deg,#17120a,#050403)}
 .hex:hover,.hex.on{transform:translateY(-4px) scale(1.06);z-index:3;filter:drop-shadow(0 8px 12px rgba(0,0,0,.8)) drop-shadow(0 0 14px rgba(255,215,110,.75)) drop-shadow(0 0 34px rgba(232,194,90,.4))}
 .hex.on u{background:radial-gradient(circle at 35% 20%,rgba(255,255,255,.55),transparent 48%),linear-gradient(150deg,#ffe08a,#e0a91f 55%,#9a6a08)}
 .logo.on u{background:radial-gradient(circle at 50% 30%,#2a2008,#060503)}
-.ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;color:#e9c458;transition:color .3s}
+.ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:2;color:#e9c458;pointer-events:none;transition:color .3s,opacity .22s ease,transform .22s ease}
+.hex:not(.logo) .ic svg{width:calc(var(--lf)*.7);height:calc(var(--lf)*.7)}
+.hex:not(.logo):hover .ic,.hex:not(.logo).on .ic{opacity:0;transform:scale(.7)}
 .ic svg{width:calc(var(--lf)*1.05);height:calc(var(--lf)*1.05)}
 .ic img{width:56%;height:auto;display:block}
 .hex.on .ic{color:#1a1200}
 .ask{position:absolute;left:0;right:0;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:clamp(26px,4.4vw,44px);letter-spacing:.04em;background:linear-gradient(180deg,#fff,#f1d58a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.9));pointer-events:none;animation:rise .9s .5s backwards}
 .panel{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(320px,26vw,420px);gap:32px;align-items:center;margin:clamp(44px,8vh,84px) clamp(20px,3.2vw,52px) 0 clamp(20px,2.5vw,40px);padding:6px 0 12px;min-height:0;opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .45s,transform .45s cubic-bezier(.2,.8,.2,1),visibility .45s}
-.panel-main{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(28px,3vw,48px);min-width:0;width:100%}
+.panel-left{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0;width:100%}
+.sec-title{margin:0;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(28px,3vw,38px);font-weight:700;color:#ffe69b;letter-spacing:.03em}
+.sec-title::after{content:"";display:block;width:64px;height:2px;margin:8px auto 0;background:linear-gradient(90deg,transparent,#e8c25a,transparent)}
+.item-card{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:clamp(22px,2.5vw,40px);width:100%;padding:clamp(16px,2vw,24px);border:1px solid rgba(232,194,90,.35);border-radius:20px;background:rgba(12,9,3,.32)}
+.item-name{margin:0 0 8px;font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(20px,2.2vw,26px);font-weight:600;color:#f5d782}
+.item-name[hidden]{display:none}
 .panel.show{opacity:1;visibility:visible;transform:none}
 .pic{flex:0 0 auto;width:clamp(180px,min(16vw,28vh),240px);min-height:0;display:flex;align-items:center;justify-content:center}
 .pic div{width:100%;aspect-ratio:1;border-radius:20px;background:radial-gradient(circle at 50% 30%,rgba(232,194,90,.3),transparent 60%),linear-gradient(160deg,#1d1608,#060402);border:1px solid rgba(232,194,90,.4);box-shadow:inset 0 0 40px rgba(232,194,90,.12),0 0 30px -8px rgba(232,194,90,.4);display:flex;align-items:center;justify-content:center;color:#f0cf74;transition:opacity .25s}
@@ -63,8 +70,8 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 .m .del:hover{color:#ff8a7a;background:rgba(255,138,122,.12)}
 @keyframes page-in{from{opacity:0}to{opacity:1}}
 @keyframes rise{from{opacity:0;transform:translateY(16px) scale(.94)}}
-@media(max-width:1180px){.panel{grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin:16px 32px 0}.panel-main{flex-direction:column;gap:24px}.panel.wide .pic{width:clamp(260px,40vw,380px)}}
-@media(max-width:860px){.panel{grid-template-columns:1fr;margin:14px 16px 0;padding:16px 0;min-height:0;gap:24px}.panel-main{flex-direction:column;gap:20px}.pic,.panel.wide .pic{width:min(100%,280px)}.chat{height:auto}}
+@media(max-width:1180px){.panel{grid-template-columns:minmax(0,1fr) 360px;gap:28px;margin:16px 32px 0}.item-card{flex-direction:column;gap:20px}.panel.wide .pic{width:clamp(260px,40vw,380px)}}
+@media(max-width:860px){.panel{grid-template-columns:1fr;margin:14px 16px 0;padding:16px 0;min-height:0;gap:24px}.item-card{flex-direction:column;gap:16px;padding:16px}.pic,.panel.wide .pic{width:min(100%,280px)}.chat{height:auto}}
 #burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
 /* Анимация сборки улья (10 секунд) */
 .pc{animation-duration:var(--du,1s);animation-delay:var(--d,0s);animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:backwards;transform-box:fill-box}
@@ -112,9 +119,12 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
   <svg id="bg" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="top" id="top"></div>
   <section class="panel" id="panel">
-    <div class="panel-main">
-      <div class="pic"><div id="pic"></div></div>
-      <div class="desc"><h2 id="t"></h2><p id="d"></p><ol id="items" class="items"></ol></div>
+    <div class="panel-left">
+      <h2 class="sec-title" id="t"></h2>
+      <div class="item-card">
+        <div class="pic"><div id="pic"></div></div>
+        <div class="desc"><h3 class="item-name" id="itemName" hidden></h3><p id="d"></p><ol id="items" class="items"></ol></div>
+      </div>
     </div>
     <div class="chat">
       <div class="msgs" id="msgs"></div>
@@ -138,7 +148,7 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 const ART='<span class="lamp"><span class="bg l0"></span><span class="halo"></span><span class="bg l1"></span><span class="l2"><span class="w"></span></span><span class="bg l3"></span></span>';
 const S={
  home:{e:'🐝',t:'Від бджоли',d:'Наведіть курсор на будь-яку соту — тут з’являться зображення, опис і чат розділу. Сота з логотипом повертає на головну.',g:['головна']},
- light:{e:'💡',t:'Світло',d:'Нічники, проєктори, світильники',items:['Светильник в форме улика из массива дерева, ручная работа','Внутри прополисовые холстики с натуральным ароматом','Тёплый янтарный свет, мягкий для вечера','Включение кнопкой на основании','Резной декор: золотая пчела на крышке','Подходит для дома, офиса и в подарок','Каждое изделие уникально: рисунок дерева не повторяется'],art:ART},
+ light:{e:'💡',t:'Світло',item:'Нічник',d:'Нічники, проєктори, світильники',items:['Светильник в форме улика из массива дерева, ручная работа','Внутри прополисовые холстики с натуральным ароматом','Тёплый янтарный свет, мягкий для вечера','Включение кнопкой на основании','Резной декор: золотая пчела на крышке','Подходит для дома, офиса и в подарок','Каждое изделие уникально: рисунок дерева не повторяется'],art:ART},
  time:{e:'🕰️',t:'Час',d:'Настінні та настільні годинники'},
  fire:{e:'🕯️',t:'Вогонь',d:'Підсвічники, свічки'},
  touch:{e:'✨',t:'Дотик',d:'Прикраси, браслети, чотки'},
@@ -257,7 +267,7 @@ function layout(){
   };
   const logo=mk('a','home',cell(1,c),'<span class="ic"><img src="./images/logo.png" alt=""></span>');logo.href='./index.html';logo.setAttribute('aria-label','Golden Hive — на главную');
   top.appendChild(logo);
-  KEYS.forEach((k,j)=>{const b=mk('button',k,cell(3,c-4+j));b.setAttribute('aria-label',S[k].t);top.appendChild(b);});
+  KEYS.forEach((k,j)=>{const b=mk('button',k,cell(3,c-4+j),'<span class="ic">'+(ICON[k]||'')+'</span>');b.setAttribute('aria-label',S[k].t);top.appendChild(b);});
   document.querySelectorAll('.hex').forEach(h=>h.classList.toggle('on',h.dataset.k===cur));
   // honeycomb background
   const H=stage.offsetHeight;
@@ -292,7 +302,7 @@ function show(k){
   $('panel').classList.add('show');
   const p=$('pic');p.style.opacity=0;
   setTimeout(()=>{p.innerHTML=S[k].art||ICON[k];$('panel').classList.toggle('wide',k==='light');p.style.opacity=1},120);
-  $('t').textContent=S[k].t;$('d').textContent=S[k].d;renderItems(S[k].items);
+  $('t').textContent=S[k].t;$('itemName').textContent=S[k].item||'';$('itemName').hidden=!S[k].item;$('d').textContent=S[k].d;renderItems(S[k].items);
   
   render();
 }
