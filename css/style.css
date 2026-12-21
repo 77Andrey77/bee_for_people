@@ -10,7 +10,7 @@
   --ratio: 0.8660254;
 
   /* Шапка */
-  --header-top: calc(100 * var(--u));
+  --header-top: calc(168 * var(--u));
   --header-h: calc(380 * var(--u));
   --header-w: calc(var(--header-h) * var(--ratio));
 
@@ -18,7 +18,7 @@
   --header-gap: calc(200 * var(--u));
 
   /* Нижние соты */
-  --card-h: calc(150 * var(--u));
+  --card-h: calc(185 * var(--u));
   --card-w: calc(var(--card-h) * var(--ratio));
   --card-gap: calc(150 * var(--u));
   --hex-regular: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
@@ -205,7 +205,7 @@ body {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(14 * var(--u)) calc(24 * var(--u));
+  padding: calc(14 * var(--u)) calc(14 * var(--u));
   transition: padding 0.5s ease;
 }
 
@@ -217,10 +217,12 @@ body {
 }
 
 .hex-card h2 {
-  font-size: calc(16 * var(--u));
+  font-size: calc(14 * var(--u));
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
   color: var(--gold-light);
-  transition: font-size 0.4s ease;
+  transition: font-size 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hex-card__content {
@@ -272,7 +274,7 @@ body {
 }
 
 .hex-card.is-expanded h2 {
-  font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+  font-size: clamp(1.35rem, 2.6vw, 2rem);
 }
 
 .hex-card.is-expanded .hex-card__content {
