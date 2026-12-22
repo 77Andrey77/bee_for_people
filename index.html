@@ -7,6 +7,32 @@
     <link rel="stylesheet" href="./css/style.css" />
   </head>
   <body>
+<div class="hover-nav-zone" id="hoverNavZone" aria-hidden="true"></div>
+<div class="hover-nav-hint" id="hoverNavHint" aria-hidden="true"></div>
+<header class="float-header" id="floatHeader" aria-label="Навигация">
+  <a href="./index.html" class="active">Головна</a>
+  <a href="./section1.html">Від бджоли</a>
+  <a href="./section2.html">До бджоли</a>
+  <button type="button" class="fh-cta" id="openContactBtn">Зв’язатися</button>
+</header>
+<div class="gh-modal" id="contactModal" hidden role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+  <div class="gh-dialog">
+    <button type="button" class="gh-close" data-close="contactModal" aria-label="Закрити">×</button>
+    <h3 id="contactTitle">Зв’язатися</h3>
+    <p class="gh-sub">Напишіть нам щодо виробів, співпраці або візиту на пасіку.</p>
+    <div class="gh-links">
+      <a href="https://instagram.com/bee_for_people" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+    </div>
+    <form class="gh-form" id="contactForm">
+      <label>Ім’я<input name="name" maxlength="80" required placeholder="Як до вас звертатися"></label>
+      <label>Контакт (телефон, Telegram або email)<input name="contact" maxlength="120" required placeholder="+380… або @username"></label>
+      <label>Повідомлення<textarea name="message" maxlength="600" required placeholder="Ваше питання або пропозиція…"></textarea></label>
+      <button type="submit" class="gh-submit">Надіслати</button>
+      <div class="gh-msg" id="contactMsg" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
     <!-- Чёрный фоновый слой с золотыми сотами под курсором -->
     <canvas id="hex-canvas" aria-hidden="true"></canvas>
 
@@ -20,6 +46,11 @@
         </div>
       </header>
 
+      <aside class="about-pop" id="aboutPop" aria-hidden="true">
+        <h3>Про проєкт</h3>
+        <p>Живий проєкт на перетині бджільництва, ремесла та науки (Сергій Пономаренко, 12+ років пасіки).</p>
+        <p>«Від бджоли» — предмети для дому зі світлом, теплом і ароматом вулика. «До бджоли» — занурення у простір бджолиної сім’ї.</p>
+      </aside>
       <!-- Вопрос между верхней и нижними сотами -->
       <p class="question">Між людиною і бджолою</p>
 
@@ -58,5 +89,72 @@
     </main>
 
     <script src="./script.js"></script>
+    <script>
+const FORMSPREE_URL='';
+const ADMIN_EMAIL='';
+(function(){
+  const hit=document.querySelector('.hex-header__border');
+  const pop=document.getElementById('aboutPop');
+  if(hit&&pop){
+    hit.addEventListener('mouseenter',()=>{pop.classList.add('is-open');pop.setAttribute('aria-hidden','false');});
+    hit.addEventListener('mouseleave',()=>{pop.classList.remove('is-open');pop.setAttribute('aria-hidden','true');});
+  }
+})();
+
+(function(){
+  const hdr=document.getElementById('floatHeader');
+  const zone=document.getElementById('hoverNavZone');
+  const hint=document.getElementById('hoverNavHint');
+  const openBtn=document.getElementById('openContactBtn');
+  const modal=document.getElementById('contactModal');
+  if(!hdr)return;
+  let hideT=null;
+  const showHdr=()=>{clearTimeout(hideT);hdr.classList.add('is-open');if(hint)hint.style.opacity='0';};
+  const scheduleHide=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{if(!hdr.matches(':hover')){hdr.classList.remove('is-open');if(hint)hint.style.opacity='1';}},450);};
+  if(zone){zone.addEventListener('mouseenter',showHdr);zone.addEventListener('click',showHdr);}
+  hdr.addEventListener('mouseenter',showHdr);
+  hdr.addEventListener('mouseleave',scheduleHide);
+  document.addEventListener('mousemove',e=>{if(e.clientY<=68)showHdr();else if(hdr.classList.contains('is-open')&&e.clientY>120&&!hdr.matches(':hover'))scheduleHide();});
+  if(openBtn&&modal){
+    openBtn.addEventListener('click',()=>{modal.hidden=false;hdr.classList.remove('is-open');});
+  }
+  document.querySelectorAll('[data-close]').forEach(btn=>{
+    btn.addEventListener('click',()=>{const el=document.getElementById(btn.dataset.close);if(el)el.hidden=true;});
+  });
+  document.querySelectorAll('.gh-modal').forEach(m=>{
+    m.addEventListener('click',e=>{if(e.target===m)m.hidden=true;});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.gh-modal').forEach(m=>m.hidden=true);});
+  const cf=document.getElementById('contactForm');
+  const cm=document.getElementById('contactMsg');
+  if(cf&&cm){
+    cf.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const fd=new FormData(cf);
+      const name=(fd.get('name')||'').toString().trim();
+      const contact=(fd.get('contact')||'').toString().trim();
+      const message=(fd.get('message')||'').toString().trim();
+      const endpoint=(typeof FORMSPREE_URL!=='undefined'&&FORMSPREE_URL)?FORMSPREE_URL:'';
+      const mail=(typeof ADMIN_EMAIL!=='undefined'&&ADMIN_EMAIL)?ADMIN_EMAIL:'';
+      const subject='Golden Hive | КОНТАКТИ — '+(typeof SECTION_NAME!=='undefined'?SECTION_NAME:'Головна');
+      const sentAt=new Date().toLocaleString('uk-UA');
+      if(endpoint){
+        cm.className='gh-msg';cm.textContent='Надсилаю…';
+        try{
+          const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:subject,type:'contact',name,contact,message,page:location.href,sentAt})});
+          if(!res.ok)throw new Error('HTTP '+res.status);
+          cm.className='gh-msg is-ok';cm.textContent='Повідомлення надіслано! Дякуємо.';cf.reset();
+        }catch(err){cm.className='gh-msg is-err';cm.textContent='Не вдалося надіслати. Перевірте FORMSPREE_URL.';}
+      }else if(mail){
+        const body='Ім’я: '+name+'\nКонтакт: '+contact+'\nДата: '+sentAt+'\nСторінка: '+location.href+'\n\n'+message;
+        location.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        cm.className='gh-msg is-ok';cm.textContent='Відкрито поштовий клієнт.';
+      }else{
+        cm.className='gh-msg is-err';cm.textContent='Вкажіть FORMSPREE_URL або ADMIN_EMAIL у коді сторінки.';
+      }
+    });
+  }
+})();
+</script>
   </body>
 </html>

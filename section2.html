@@ -95,15 +95,124 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 @keyframes c-drop{0%{opacity:0;transform:translateY(-130px)}25%{opacity:1}100%{transform:none}}
 @keyframes c-hive{0%{opacity:0;transform:translateY(-90px)}30%{opacity:1}100%{transform:none}}
 @keyframes c-open{0%{opacity:0;transform:translateY(-120px) scale(.5,.3)}30%{opacity:1}100%{transform:none}}
+
+/* --- ВСПЛЫВАЮЩИЙ ХЕДЕР --- */
+.hover-nav-zone{position:fixed;top:0;left:0;right:0;height:22px;z-index:290}
+.hover-nav-hint{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:48px;height:4px;border-radius:99px;background:rgba(232,194,90,.42);z-index:291;pointer-events:none;transition:opacity .25s}
+.float-header{position:fixed;top:12px;left:50%;transform:translate(-50%,-130%);opacity:0;pointer-events:none;z-index:300;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 18px;border-radius:999px;background:rgba(12,9,3,.9);border:1px solid rgba(232,194,90,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.65);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease;max-width:calc(100vw - 24px)}
+.float-header.is-open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.float-header a{color:#e9e2cf;text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.02em;white-space:nowrap;padding:4px 8px;border-radius:999px;transition:color .2s,background .2s}
+.float-header a:hover,.float-header a.active{color:#ffe799;background:rgba(232,194,90,.12)}
+.float-header .fh-cta{background:linear-gradient(160deg,#ffe08a,#e0a91f 55%,#a87408);color:#1a1200;border:0;border-radius:999px;padding:7px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:filter .2s,transform .2s}
+.float-header .fh-cta:hover{filter:brightness(1.1);transform:translateY(-1px)}
+@media(max-width:560px){.float-header{gap:6px;padding:6px 8px 6px 12px}.float-header a{font-size:12px;padding:4px 6px}.float-header .fh-cta{font-size:12px;padding:6px 11px}}
+/* --- МОДАЛЬНОЕ ОКНО КОНТАКТОВ / ЗАКАЗА --- */
+.gh-modal{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.gh-modal[hidden]{display:none}
+.gh-dialog{position:relative;width:min(100%,460px);max-height:92vh;overflow-y:auto;padding:24px 22px 20px;border-radius:20px;background:linear-gradient(165deg,#171208,#090703);border:1px solid rgba(232,194,90,.45);box-shadow:0 24px 60px rgba(0,0,0,.85);color:#e9e2cf}
+.gh-close{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:8px;border:0;background:rgba(255,255,255,.06);color:#f1d58a;font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gh-close:hover{background:rgba(255,138,122,.16);color:#ff8a7a}
+.gh-dialog h3{margin:0 0 6px;font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;font-weight:700;color:#ffe69b}
+.gh-sub{margin:0 0 14px;font-size:13px;color:#cfc7b2;line-height:1.45}
+.gh-links{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.gh-links a{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;border:1px solid rgba(232,194,90,.35);color:#ffe69b;text-decoration:none;font-size:12.5px;transition:background .2s}
+.gh-links a:hover{background:rgba(232,194,90,.14)}
+.gh-form{display:flex;flex-direction:column;gap:10px}
+.gh-form label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:#cfc7b2}
+.gh-form input,.gh-form select,.gh-form textarea{width:100%;background:rgba(0,0,0,.55);border:1px solid rgba(232,194,90,.3);color:#fff;border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px;outline:none}
+.gh-form input:focus,.gh-form select:focus,.gh-form textarea:focus{border-color:#e8c25a;box-shadow:0 0 0 3px rgba(232,194,90,.14)}
+.gh-form textarea{min-height:74px;resize:vertical}
+.gh-check{flex-direction:row!important;align-items:flex-start;gap:8px;font-size:12px!important;line-height:1.4;cursor:pointer}
+.gh-check input{width:auto!important;margin-top:2px;accent-color:#e0a91f}
+.gh-submit{margin-top:4px;padding:11px 16px;border:0;border-radius:12px;background:linear-gradient(160deg,#ffe08a,#e0a91f 55%,#a87408);color:#1a1200;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:filter .2s}
+.gh-submit:hover{filter:brightness(1.1)}
+.gh-msg{font-size:12.5px;min-height:16px;color:#e8c25a;line-height:1.4}
+.gh-msg.is-ok{color:#a8e6a3}
+.gh-msg.is-err{color:#ff8a7a}
+
+/* --- ЦВЕТА СТАТУСОВ СОТ --- */
+/* available = золото (по умолчанию), wip = серое, idea = красное */
+.hex.st-available:hover u,.hex.st-available.on u{background:radial-gradient(circle at 35% 20%,rgba(255,255,255,.5),transparent 48%),linear-gradient(150deg,#ffe08a,#e0a91f 55%,#9a6a08)}
+.hex.st-wip i{background:linear-gradient(145deg,#d8d8dc,#8e8e93 40%,#444448)}
+.hex.st-wip .ic{color:#b4b4b8}
+.hex.st-wip:hover,.hex.st-wip.on{filter:drop-shadow(0 8px 12px rgba(0,0,0,.8)) drop-shadow(0 0 14px rgba(190,190,200,.6)) drop-shadow(0 0 28px rgba(142,142,147,.32))}
+.hex.st-wip:hover u,.hex.st-wip.on u{background:radial-gradient(circle at 35% 20%,rgba(255,255,255,.4),transparent 48%),linear-gradient(150deg,#d0d0d5,#8e8e93 55%,#525257)}
+.hex.st-idea i{background:linear-gradient(145deg,#ff9e9e,#c94242 40%,#5c1515)}
+.hex.st-idea .ic{color:#e07070}
+.hex.st-idea:hover,.hex.st-idea.on{filter:drop-shadow(0 8px 12px rgba(0,0,0,.8)) drop-shadow(0 0 14px rgba(220,75,75,.65)) drop-shadow(0 0 30px rgba(185,55,55,.35))}
+.hex.st-idea:hover u,.hex.st-idea.on u{background:radial-gradient(circle at 35% 20%,rgba(255,220,220,.38),transparent 48%),linear-gradient(150deg,#e05c5c,#b83232 55%,#6b1818)}
+/* --- ЛЕГЕНДА СТАТУСОВ --- */
+.status-legend{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin:2px auto 0;font-size:12px;color:#b8b09c;position:relative;z-index:2}
+.status-legend span{display:inline-flex;align-items:center;gap:6px}
+.status-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.status-legend .dot-av{background:#e8c25a;box-shadow:0 0 6px rgba(232,194,90,.65)}
+.status-legend .dot-wip{background:#8e8e93;box-shadow:0 0 6px rgba(142,142,147,.5)}
+.status-legend .dot-idea{background:#c94242;box-shadow:0 0 6px rgba(201,66,66,.6)}
+.sec-badge{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:3px 10px;border-radius:999px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;border:1px solid transparent}
+.sec-badge.st-available{color:#ffe08a;border-color:rgba(232,194,90,.45);background:rgba(232,194,90,.1)}
+.sec-badge.st-wip{color:#c9c9ce;border-color:rgba(142,142,147,.45);background:rgba(142,142,147,.12)}
+.sec-badge.st-idea{color:#ff9e9e;border-color:rgba(201,66,66,.45);background:rgba(201,66,66,.12)}
+.sec-badge[hidden]{display:none}
+/* --- КАРТОЧКА ЗАКАЗА И АККОРДЕОНЫ В «СВІТЛО» --- */
+.order-box{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.order-box[hidden]{display:none}
+.ver-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ver-card{display:flex;flex-direction:column;gap:3px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid rgba(232,194,90,.28);background:rgba(0,0,0,.38);color:#e9e2cf;cursor:pointer;font:inherit;transition:border-color .2s,background .2s}
+.ver-card b{font-size:12.5px;color:#ffe69b}
+.ver-card small{font-size:11px;color:#b8b09c;line-height:1.3}
+.ver-card .vp{font-size:14px;font-weight:700;color:#e8c25a;margin-top:2px}
+.ver-card.on{border-color:#e8c25a;background:rgba(232,194,90,.14);box-shadow:0 0 14px -4px rgba(232,194,90,.45)}
+.buy-btn{width:100%;padding:11px 16px;border:0;border-radius:12px;background:linear-gradient(160deg,#ffe08a,#e0a91f 55%,#a87408);color:#1a1200;font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:filter .2s,transform .2s}
+.buy-btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.accs{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.accs details{border:1px solid rgba(232,194,90,.22);border-radius:10px;background:rgba(0,0,0,.28);padding:8px 12px}
+.accs summary{cursor:pointer;font-size:12.5px;font-weight:600;color:#f1d58a;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.accs summary::-webkit-details-marker{display:none}
+.accs summary::after{content:"+";color:#e8c25a;font-size:15px;line-height:1}
+.accs details[open] summary::after{content:"−"}
+.accs p{margin:8px 0 2px!important;font-size:12.5px!important;line-height:1.48!important;color:#cfc7b2!important}
+@media(max-width:520px){.ver-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<div class="hover-nav-zone" id="hoverNavZone" aria-hidden="true"></div>
+<div class="hover-nav-hint" id="hoverNavHint" aria-hidden="true"></div>
+<header class="float-header" id="floatHeader" aria-label="Навигация">
+  <a href="./index.html">Головна</a>
+  <a href="./section1.html">Від бджоли</a>
+  <a href="./section2.html" class="active">До бджоли</a>
+  <button type="button" class="fh-cta" id="openContactBtn">Зв’язатися</button>
+</header>
+<div class="gh-modal" id="contactModal" hidden role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+  <div class="gh-dialog">
+    <button type="button" class="gh-close" data-close="contactModal" aria-label="Закрити">×</button>
+    <h3 id="contactTitle">Зв’язатися</h3>
+    <p class="gh-sub">Напишіть нам щодо виробів, співпраці або візиту на пасіку.</p>
+    <div class="gh-links">
+      <a href="https://instagram.com/bee_for_people" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
+      <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+    </div>
+    <form class="gh-form" id="contactForm">
+      <label>Ім’я<input name="name" maxlength="80" required placeholder="Як до вас звертатися"></label>
+      <label>Контакт (телефон, Telegram або email)<input name="contact" maxlength="120" required placeholder="+380… або @username"></label>
+      <label>Повідомлення<textarea name="message" maxlength="600" required placeholder="Ваше питання або пропозиція…"></textarea></label>
+      <button type="submit" class="gh-submit">Надіслати</button>
+      <div class="gh-msg" id="contactMsg" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
 <div class="stage" id="stage">
   <svg id="bg" xmlns="http://www.w3.org/2000/svg"></svg>
   <div class="top" id="top"></div>
+  <div class="status-legend" aria-label="Статуси розділів">
+    <span><i class="dot-av"></i>Доступно</span>
+    <span><i class="dot-wip"></i>У роботі</span>
+    <span><i class="dot-idea"></i>Ідея</span>
+  </div>
   <section class="panel" id="panel">
     <div class="panel-left">
       <h2 class="sec-title" id="t"></h2>
+      <span class="sec-badge" id="secBadge" hidden></span>
       <div class="item-card">
         <div class="pic"><div id="pic"></div></div>
         <div class="desc"><h3 class="item-name" id="itemName" hidden></h3><p id="d"></p></div>
@@ -129,15 +238,16 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 <canvas id="burst" aria-hidden="true"></canvas>
 <script>
 const CAP=a=>'<span class="cap'+(a?' anim':'')+'"><span class="c1"></span><span class="c2"></span><span class="h0"></span><span class="h1"></span><span class="h2"></span><span class="h3"></span><span class="h4"></span><span class="h5"></span><span class="c4"></span></span>';
+const ST_LABEL={available:'Доступно',wip:'У роботі',idea:'Ідея'};
 const S={
  home:{e:'🐝',t:'До бджоли',d:'Наведіть курсор на будь-яку соту — тут з’являться зображення, опис і чат розділу. Сота з логотипом повертає на головну.',g:['головна']},
- intro:{e:'👀',t:'Знайомство',d:'Екскурсії, спостереження'},
- immersion:{e:'🍯',t:'Занурення',item:'Апікапсула',d:'Апікапсула',art:CAP(true)},
- vibrations:{e:'〰️',t:'Вібрації',d:'Дослідження механічних коливань'},
- acoustics:{e:'🔊',t:'Акустика',d:'Дослідження звуку бджолиної сім’ї'},
- movement:{e:'🐝',t:'Рух',d:'Танок бджоли, передача інформації рухом'},
- interaction:{e:'🤝',t:'Взаємодія',d:'Спільні експерименти з представниками різних професій'},
- center:{e:'🏛️',t:'Центр',d:'Майбутній Центр досліджень і живого досвіду'}
+ intro:{st:'wip',e:'👀',t:'Знайомство',d:'Екскурсії, спостереження'},
+ immersion:{st:'wip',e:'🍯',t:'Занурення',item:'Апікапсула',d:'Апікапсула',art:CAP(true)},
+ vibrations:{st:'wip',e:'〰️',t:'Вібрації',d:'Дослідження механічних коливань'},
+ acoustics:{st:'wip',e:'🔊',t:'Акустика',d:'Дослідження звуку бджолиної сім’ї'},
+ movement:{st:'idea',e:'🐝',t:'Рух',d:'Танок бджоли, передача інформації рухом'},
+ interaction:{st:'wip',e:'🤝',t:'Взаємодія',d:'Спільні експерименти з представниками різних професій'},
+ center:{st:'idea',e:'🏛️',t:'Центр',d:'Майбутній Центр досліджень і живого досвіду'}
 };
 const KEYS=['intro','immersion','vibrations','acoustics','movement','interaction','center'];
 const ic=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
@@ -246,7 +356,7 @@ function layout(){
   };
   const logo=mk('a','home',cell(1,c),'<span class="ic"><img src="./images/logo.png" alt=""></span>');logo.href='./index.html';logo.setAttribute('aria-label','Golden Hive — на главную');
   top.appendChild(logo);
-  KEYS.forEach((k,j)=>{const b=mk('button',k,cell(3,c-3+j),'<span class="ic">'+(ICON[k]||'')+'</span>');b.setAttribute('aria-label',S[k].t);top.appendChild(b);});
+  KEYS.forEach((k,j)=>{const st=S[k].st||'available';const b=mk('button',k,cell(3,c-3+j),'<span class="ic">'+(ICON[k]||'')+'</span>');b.classList.add('st-'+st);b.setAttribute('aria-label',S[k].t+' — '+(ST_LABEL[st]||''));top.appendChild(b);});
   document.querySelectorAll('.hex').forEach(h=>h.classList.toggle('on',h.dataset.k===cur));
   // honeycomb background
   const H=stage.offsetHeight;
@@ -263,7 +373,7 @@ function show(k){
   $('panel').classList.add('show');
   const p=$('pic');p.style.opacity=0;
   setTimeout(()=>{p.innerHTML=S[k].art||ICON[k];$('panel').classList.toggle('wide',k==='immersion');p.style.opacity=1},120);
-  $('t').textContent=S[k].t;$('itemName').textContent=S[k].item||'';$('itemName').hidden=!S[k].item;$('d').textContent=S[k].d;
+  $('t').textContent=S[k].t;$('itemName').textContent=S[k].item||'';$('itemName').hidden=!S[k].item;$('d').textContent=S[k].d;const sb=$('secBadge'),st=S[k].st;if(sb){sb.hidden=!st;sb.className='sec-badge'+(st?' st-'+st:'');sb.textContent=st?(ST_LABEL[st]||''):'';}
   
   render();
 }
@@ -447,6 +557,62 @@ new ResizeObserver(()=>{const s=$('stage');$('bg').setAttribute('height',s.offse
   }
   requestAnimationFrame(frame);
 })();
+
+(function(){
+  const hdr=document.getElementById('floatHeader');
+  const zone=document.getElementById('hoverNavZone');
+  const hint=document.getElementById('hoverNavHint');
+  const openBtn=document.getElementById('openContactBtn');
+  const modal=document.getElementById('contactModal');
+  if(!hdr)return;
+  let hideT=null;
+  const showHdr=()=>{clearTimeout(hideT);hdr.classList.add('is-open');if(hint)hint.style.opacity='0';};
+  const scheduleHide=()=>{clearTimeout(hideT);hideT=setTimeout(()=>{if(!hdr.matches(':hover')){hdr.classList.remove('is-open');if(hint)hint.style.opacity='1';}},450);};
+  if(zone){zone.addEventListener('mouseenter',showHdr);zone.addEventListener('click',showHdr);}
+  hdr.addEventListener('mouseenter',showHdr);
+  hdr.addEventListener('mouseleave',scheduleHide);
+  document.addEventListener('mousemove',e=>{if(e.clientY<=68)showHdr();else if(hdr.classList.contains('is-open')&&e.clientY>120&&!hdr.matches(':hover'))scheduleHide();});
+  if(openBtn&&modal){
+    openBtn.addEventListener('click',()=>{modal.hidden=false;hdr.classList.remove('is-open');});
+  }
+  document.querySelectorAll('[data-close]').forEach(btn=>{
+    btn.addEventListener('click',()=>{const el=document.getElementById(btn.dataset.close);if(el)el.hidden=true;});
+  });
+  document.querySelectorAll('.gh-modal').forEach(m=>{
+    m.addEventListener('click',e=>{if(e.target===m)m.hidden=true;});
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.gh-modal').forEach(m=>m.hidden=true);});
+  const cf=document.getElementById('contactForm');
+  const cm=document.getElementById('contactMsg');
+  if(cf&&cm){
+    cf.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const fd=new FormData(cf);
+      const name=(fd.get('name')||'').toString().trim();
+      const contact=(fd.get('contact')||'').toString().trim();
+      const message=(fd.get('message')||'').toString().trim();
+      const endpoint=(typeof FORMSPREE_URL!=='undefined'&&FORMSPREE_URL)?FORMSPREE_URL:'';
+      const mail=(typeof ADMIN_EMAIL!=='undefined'&&ADMIN_EMAIL)?ADMIN_EMAIL:'';
+      const subject='Golden Hive | КОНТАКТИ — '+(typeof SECTION_NAME!=='undefined'?SECTION_NAME:'Головна');
+      const sentAt=new Date().toLocaleString('uk-UA');
+      if(endpoint){
+        cm.className='gh-msg';cm.textContent='Надсилаю…';
+        try{
+          const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({_subject:subject,type:'contact',name,contact,message,page:location.href,sentAt})});
+          if(!res.ok)throw new Error('HTTP '+res.status);
+          cm.className='gh-msg is-ok';cm.textContent='Повідомлення надіслано! Дякуємо.';cf.reset();
+        }catch(err){cm.className='gh-msg is-err';cm.textContent='Не вдалося надіслати. Перевірте FORMSPREE_URL.';}
+      }else if(mail){
+        const body='Ім’я: '+name+'\nКонтакт: '+contact+'\nДата: '+sentAt+'\nСторінка: '+location.href+'\n\n'+message;
+        location.href='mailto:'+encodeURIComponent(mail)+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+        cm.className='gh-msg is-ok';cm.textContent='Відкрито поштовий клієнт.';
+      }else{
+        cm.className='gh-msg is-err';cm.textContent='Вкажіть FORMSPREE_URL або ADMIN_EMAIL у коді сторінки.';
+      }
+    });
+  }
+})();
+
 </script>
 </body>
 </html>
