@@ -114,15 +114,15 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
 100%{transform:none;filter:none}}
 
 /* --- ВСПЛЫВАЮЩИЙ ХЕДЕР --- */
-.hover-nav-zone{position:fixed;top:0;left:0;right:0;height:22px;z-index:290}
-.hover-nav-hint{position:fixed;top:6px;left:50%;transform:translateX(-50%);width:48px;height:4px;border-radius:99px;background:rgba(232,194,90,.42);z-index:291;pointer-events:none;transition:opacity .25s}
-.float-header{position:fixed;top:12px;left:50%;transform:translate(-50%,-130%);opacity:0;pointer-events:none;z-index:300;display:flex;align-items:center;gap:14px;padding:8px 10px 8px 18px;border-radius:999px;background:rgba(12,9,3,.9);border:1px solid rgba(232,194,90,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 12px 32px rgba(0,0,0,.65);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease;max-width:calc(100vw - 24px)}
+.hover-nav-zone{position:fixed;top:0;left:0;right:0;height:28px;z-index:290}
+.hover-nav-hint{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:140px;height:7px;border-radius:99px;background:rgba(232,194,90,.5);z-index:291;pointer-events:none;transition:opacity .25s ease}
+.float-header{position:fixed;top:14px;left:50%;transform:translate(-50%,-150%);opacity:0;pointer-events:none;z-index:350;display:flex;align-items:center;justify-content:space-between;gap:24px;min-width:min(700px,calc(100vw - 28px));padding:14px 18px 14px 32px;border-radius:999px;background:rgba(12,9,3,.94);border:1.5px solid rgba(232,194,90,.48);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 16px 40px rgba(0,0,0,.78);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease;max-width:calc(100vw - 24px)}
 .float-header.is-open{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-.float-header a{color:#e9e2cf;text-decoration:none;font-size:13px;font-weight:500;letter-spacing:.02em;white-space:nowrap;padding:4px 8px;border-radius:999px;transition:color .2s,background .2s}
-.float-header a:hover,.float-header a.active{color:#ffe799;background:rgba(232,194,90,.12)}
-.float-header .fh-cta{background:linear-gradient(160deg,#ffe08a,#e0a91f 55%,#a87408);color:#1a1200;border:0;border-radius:999px;padding:7px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:filter .2s,transform .2s}
+.float-header a{color:#f0ead8;text-decoration:none;font-size:15.5px;font-weight:500;letter-spacing:.02em;white-space:nowrap;padding:8px 16px;border-radius:999px;transition:color .2s,background .2s}
+.float-header a:hover,.float-header a.active{color:#ffe799;background:rgba(232,194,90,.16)}
+.float-header .fh-cta{background:linear-gradient(160deg,#ffe08a,#e0a91f 55%,#a87408);color:#1a1200;border:0;border-radius:999px;padding:11px 24px;font:inherit;font-size:15.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:filter .2s,transform .2s}
 .float-header .fh-cta:hover{filter:brightness(1.1);transform:translateY(-1px)}
-@media(max-width:560px){.float-header{gap:6px;padding:6px 8px 6px 12px}.float-header a{font-size:12px;padding:4px 6px}.float-header .fh-cta{font-size:12px;padding:6px 11px}}
+@media(max-width:680px){.float-header{min-width:0;width:calc(100vw - 20px);gap:8px;padding:10px 12px 10px 16px}.float-header a{font-size:13px;padding:6px 10px}.float-header .fh-cta{font-size:13px;padding:8px 14px}}
 /* --- МОДАЛЬНОЕ ОКНО КОНТАКТОВ / ЗАКАЗА --- */
 .gh-modal{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .gh-modal[hidden]{display:none}
@@ -206,8 +206,8 @@ body{overflow-x:hidden;background:radial-gradient(1200px 700px at 50% -5%,#1a140
     <h3 id="contactTitle">Зв’язатися</h3>
     <p class="gh-sub">Напишіть нам щодо виробів, співпраці або візиту на пасіку.</p>
     <div class="gh-links">
-      <a href="https://instagram.com/bee_for_people" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
-      <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://www.instagram.com/bee_for_people/" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
+      <a href="https://www.youtube.com/@EnergyApiary" target="_blank" rel="noopener">YouTube · @EnergyApiary</a>
     </div>
     <form class="gh-form" id="contactForm">
       <label>Ім’я<input name="name" maxlength="80" required placeholder="Як до вас звертатися"></label>

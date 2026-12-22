@@ -21,8 +21,8 @@
     <h3 id="contactTitle">Зв’язатися</h3>
     <p class="gh-sub">Напишіть нам щодо виробів, співпраці або візиту на пасіку.</p>
     <div class="gh-links">
-      <a href="https://instagram.com/bee_for_people" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
-      <a href="https://www.youtube.com/" target="_blank" rel="noopener">YouTube</a>
+      <a href="https://www.instagram.com/bee_for_people/" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
+      <a href="https://www.youtube.com/@EnergyApiary" target="_blank" rel="noopener">YouTube · @EnergyApiary</a>
     </div>
     <form class="gh-form" id="contactForm">
       <label>Ім’я<input name="name" maxlength="80" required placeholder="Як до вас звертатися"></label>
@@ -46,10 +46,33 @@
         </div>
       </header>
 
-      <aside class="about-pop" id="aboutPop" aria-hidden="true">
-        <h3>Про проєкт</h3>
-        <p>Живий проєкт на перетині бджільництва, ремесла та науки (Сергій Пономаренко, 12+ років пасіки).</p>
-        <p>«Від бджоли» — предмети для дому зі світлом, теплом і ароматом вулика. «До бджоли» — занурення у простір бджолиної сім’ї.</p>
+      <aside class="about-pop" id="aboutPop" aria-hidden="true" role="dialog" aria-labelledby="aboutTitle">
+        <button type="button" class="about-pop__close" id="aboutClose" aria-label="Закрити">×</button>
+        <h3 id="aboutTitle">Про проєкт</h3>
+        <div class="about-pop__tag">BeeForPeople · Між людиною і бджолою.</div>
+        <p>Вітаю, я Сергій Пономаренко. Понад дванадцять років займаюся бджільництвом на Харківщині. У BeeForPeople я досліджую, як взаємодія з бджолами впливає на свідомість людини.</p>
+        <p>Мені особливо цікаво спостерігати, що помічає людина, коли вперше зазирає у вулик. А що з цього досвіду можна взяти із собою додому?</p>
+        <p>Так з’явилися два напрями. «Від бджоли» починається з матеріалів, запахів і звуків вулика. «До бджоли» веде на пасіку, де я мрію створити Центр досліджень і живого досвіду.</p>
+        <div class="about-dirs">
+          <div class="about-dir">
+            <strong>Від бджоли</strong>
+            <span>Бджолиний світ у просторі людини</span>
+            <small>Світло, Час, Вогонь, Дотик, Аромат, Звук, Смак, Мистецтво, Дитинство</small>
+          </div>
+          <div class="about-dir">
+            <strong>До бджоли</strong>
+            <span>Людина у просторі бджолиного світу</span>
+            <small>Знайомство, Занурення, Вібрації, Акустика, Рух, Взаємодія, Центр</small>
+          </div>
+        </div>
+        <div class="about-contact">
+          <div class="about-contact__meta">Сергій Пономаренко · Харківщина</div>
+          <p>Щодо замовлень, відвідин пасіки чи спільних експериментів напишіть мені в Instagram.</p>
+          <div class="about-links">
+            <a href="https://www.instagram.com/bee_for_people/" target="_blank" rel="noopener">Instagram · @bee_for_people</a>
+            <a href="https://www.youtube.com/@EnergyApiary" target="_blank" rel="noopener">YouTube · @EnergyApiary</a>
+          </div>
+        </div>
       </aside>
       <!-- Вопрос между верхней и нижними сотами -->
       <p class="question">Між людиною і бджолою</p>
@@ -95,9 +118,19 @@ const ADMIN_EMAIL='';
 (function(){
   const hit=document.querySelector('.hex-header__border');
   const pop=document.getElementById('aboutPop');
+  const closeBtn=document.getElementById('aboutClose');
   if(hit&&pop){
-    hit.addEventListener('mouseenter',()=>{pop.classList.add('is-open');pop.setAttribute('aria-hidden','false');});
-    hit.addEventListener('mouseleave',()=>{pop.classList.remove('is-open');pop.setAttribute('aria-hidden','true');});
+    let t=null;
+    const open=()=>{clearTimeout(t);pop.classList.add('is-open');pop.setAttribute('aria-hidden','false');};
+    const close=()=>{clearTimeout(t);t=setTimeout(()=>{if(!hit.matches(':hover')&&!pop.matches(':hover')){pop.classList.remove('is-open');pop.setAttribute('aria-hidden','true');}},200);};
+    const forceClose=()=>{clearTimeout(t);pop.classList.remove('is-open');pop.setAttribute('aria-hidden','true');};
+    hit.addEventListener('mouseenter',open);
+    hit.addEventListener('mouseleave',close);
+    pop.addEventListener('mouseenter',open);
+    pop.addEventListener('mouseleave',close);
+    hit.addEventListener('click',()=>{if(pop.classList.contains('is-open'))forceClose();else open();});
+    if(closeBtn)closeBtn.addEventListener('click',forceClose);
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')forceClose();});
   }
 })();
 

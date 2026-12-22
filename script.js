@@ -135,7 +135,7 @@ document.addEventListener('touchend', () => {
 
 // ---------- Переход в раздел при нажатии на нижнюю соту ----------
 
-const OPEN_DURATION = 1000; // длительность перехода, мс (1 секунда)
+const OPEN_DURATION = 0; // моментальный переход с рассыпанием сот
 const warpDim = document.querySelector('.warp__dim');
 const warpGlow = document.querySelector('.warp__glow');
 const burstCanvas = document.getElementById('burst-canvas');
@@ -187,121 +187,34 @@ function openSection(card, href) {
   transitioning = true;
   dismissSwarm();
 
-  const duration = OPEN_DURATION;
-
-  card.classList.add('is-expanded', 'is-opening');
-  document.body.classList.add('is-opening');
-
-  // Итоговая геометрия раскрытой соты (она растёт от основания слота)
   const U = getU();
-  const slotRect = card.parentElement.getBoundingClientRect();
-  const finalW = 450 * U;
-  const finalH = finalW / 0.8660254;
-  const cx = slotRect.left + slotRect.width / 2;
-  const cy = slotRect.bottom - finalH / 2;
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const dx = vw / 2 - cx;
-  const dy = vh / 2 - cy;
-  // Во сколько раз нужно увеличить соту, чтобы она закрыла весь экран
-  const S = Math.max(vw / finalW, (2 * vh) / finalH) * 1.2;
-
-  // Сота плавно увеличивается и «приближается» к пользователю
-  card.animate(
-    [
-      { transform: 'translateX(-50%) translate(0px, 0px) scale(1)' },
-      { transform: `translateX(-50%) translate(${dx}px, ${dy}px) scale(${S})` }
-    ],
-    { duration, easing: 'cubic-bezier(0.55, 0.05, 0.85, 0.45)', fill: 'forwards' }
-  );
-
-  // Фон затемняется
-  warpDim.animate(
-    [{ opacity: 0 }, { opacity: 0.85, offset: 0.6 }, { opacity: 1 }],
-    { duration, easing: 'ease-in', fill: 'forwards' }
-  );
-
-  // Свечение от соты
-  const R = Math.max(vw, vh) * 0.9;
-  Object.assign(warpGlow.style, {
-    left: `${cx}px`,
-    top: `${cy}px`,
-    width: `${R * 2}px`,
-    height: `${R * 2}px`,
-    margin: `${-R}px 0 0 ${-R}px`
-  });
-  warpGlow.animate(
-    [
-      { opacity: 0, transform: 'translate(0px, 0px) scale(0.25)' },
-      { opacity: 1, transform: `translate(${dx * 0.5}px, ${dy * 0.5}px) scale(0.8)`, offset: 0.5 },
-      { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(1.3)` }
-    ],
-    { duration, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)', fill: 'forwards' }
-  );
-
-  // Вылетающие маленькие соты
-  sizeBurstCanvas();
-  particles = [];
-  const t0 = performance.now();
-  let last = t0;
-  let spawnAcc = 0;
-
-  function frame(now) {
-    const elapsed = now - t0;
-    const progress = clamp(elapsed / duration, 0, 1);
-    const dt = Math.min((now - last) / 1000, 0.05);
-    last = now;
-
-    const rect = card.getBoundingClientRect();
-
-    if (progress < 0.97) {
-      spawnAcc += (30 + 110 * progress) * dt;
-      while (spawnAcc >= 1 && particles.length < 420) {
-        spawnAcc -= 1;
-        spawnParticle(rect, progress, U);
-      }
-    }
-
-    burstCtx.clearRect(0, 0, vw, vh);
-    particles = particles.filter((p) => p.age < p.life);
-    particles.forEach((p) => {
-      p.age += dt;
-      p.vx *= 1 + dt * 0.9;
-      p.vy *= 1 + dt * 0.9;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.rot += p.vr * dt;
-
-      const t = p.age / p.life;
-      const alpha = Math.min(1, p.age / 0.12) * (1 - clamp((t - 0.55) / 0.45, 0, 1));
-      p.alpha = alpha;
-      drawParticleHex(p.x, p.y, p.size / 2, p.rot);
-      burstCtx.fillStyle = `rgba(212, 175, 55, ${(0.35 * alpha).toFixed(3)})`;
-      burstCtx.fill();
-      burstCtx.lineWidth = 1;
-      burstCtx.strokeStyle = `rgba(255, 215, 110, ${alpha.toFixed(3)})`;
-      burstCtx.stroke();
+  const rect = card.getBoundingClientRect();
+  const burstParticles = [];
+  for (let i = 0; i < 110; i++) {
+    const ox = (Math.random() - 0.5) * rect.width * 0.85;
+    const oy = (Math.random() - 0.5) * rect.height * 0.7;
+    const angle = Math.atan2(oy, ox) + rand(-0.6, 0.6);
+    const speed = rand(180, 560) * Math.max(U, 0.7);
+    burstParticles.push({
+      x: rect.left + rect.width / 2 + ox,
+      y: rect.top + rect.height / 2 + oy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: rand(6, 17),
+      rot: rand(0, Math.PI),
+      vr: rand(-3.5, 3.5),
+      alpha: rand(0.65, 1)
     });
-
-    if (elapsed >= duration) {
-      // Передаём летящие соты на страницу раздела: там они продолжат лететь и растворятся
-      try {
-        sessionStorage.setItem(
-          'hiveBurst',
-          JSON.stringify({
-            t: Date.now(),
-            particles: particles.map((q) => ({
-              x: q.x, y: q.y, vx: q.vx, vy: q.vy, size: q.size, rot: q.rot, vr: q.vr, alpha: q.alpha || 0
-            }))
-          })
-        );
-      } catch (err) {}
-      window.location.href = href;
-      return;
-    }
-    requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+
+  try {
+    sessionStorage.setItem(
+      'hiveBurst',
+      JSON.stringify({ t: Date.now(), particles: burstParticles })
+    );
+  } catch (err) {}
+
+  window.location.href = href;
 }
 
 // Раскрытие центральных сот при наведении, переход при нажатии
